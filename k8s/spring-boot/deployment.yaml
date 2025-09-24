@@ -1,0 +1,47 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: java-app
+  template:
+    metadata:
+      labels:
+        app: java-app
+    spec:
+      containers:
+        - name: java-app-container
+          image: mohamedadda/app-spring-boot:0.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              memory: 512Mi
+              cpu: 200m
+            limits:
+              memory: 512Mi
+              cpu: 200m
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://my-service-postgres:5432/test
+            - name: DB_USERNAME
+              value: test
+            - name: DB_PASSWORD
+              value: test
+            - name: AWS_ACCESS_KEY_ID
+              value: e8MJcQD1E9rtrrereKcUh7gTLHb
+            - name: AWS_SECRET_KEY
+              value: e8MJcQD1E9KcUh7gTLHb------
+            - name: AWS_REGION
+              value: us-east-1
+            - name: AWS_ENDPOINT
+              value: http://minio.minio:9000
+            - name: AWS_S3_BUCKET
+              value: test
+         

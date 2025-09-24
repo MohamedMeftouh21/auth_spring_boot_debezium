@@ -1,0 +1,24 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: my-ingress-1
+  annotations:
+    cert-manager.io/cluster-issuer: http-01-production
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: api.meftouhdemo.com
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: java-app-service
+                port:
+                  number: 8090
+  tls:
+    - hosts:
+        - api.meftouhdemo.com
+      secretName: api-meftouhdemo-com

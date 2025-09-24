@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+  namespace: minio
+
+  labels:
+    app: minio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: minio
+  template:
+    metadata:
+      name: minio
+      labels:
+        app: minio
+    spec:
+      containers:
+      - name: minio
+        image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+        imagePullPolicy: Always
+        command: ["minio"]
+        args: ["server", "/data", "--console-address", ":9001"]
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        ports:
+            - name: http
+              containerPort: 9000
+            - name: http-console
+              containerPort: 9001
+        env:
+        - name: MINIO_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: minio-user
+              key: accesskey
+        - name: MINIO_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: minio-user
+              key: secretkey
+        livenessProbe:
+          tcpSocket:
+            port: 9000
+          timeoutSeconds: 10
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: minio-persistent-storage
+      - name: minio-user
+        secret:
+          secretName: minio-user

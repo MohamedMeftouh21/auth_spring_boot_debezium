@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: jonasal/nginx-certbot:5.2.1-nginx1.27.0
+
+    restart: always
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./myapp.conf:/etc/nginx/user_conf.d/myapp.conf
+
+    env_file:
+      - ./nginx-certbot.env
+
+  spring:
+    container_name: spring
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    depends_on:
+      - db
+
+  db:
+    image: postgres:latest
+
+    container_name: postgres-container
+    environment:
+      POSTGRES_DB: db
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data:/var/lib/postgresql/data
+   
+
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z 
+    container_name: minio
+    ports:
+      - "9000:9000"  # MinIO API
+      - "9001:9001"  # MinIO Console
+    volumes:
+      - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    command: server --console-address ":9001" /data
+
+volumes:
+  minio_data:
+ # postgres-data:
